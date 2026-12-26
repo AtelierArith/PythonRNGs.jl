@@ -24,7 +24,7 @@ jobs:
       fail-fast: false
       matrix:
         version:
-          - '1.10'
+          - 'lts'
           - '1'
           - 'nightly'
         os:
@@ -33,21 +33,23 @@ jobs:
           - x64
     steps:
       - uses: actions/checkout@v6
-      - uses: julia-actions/setup-julia@v2
+      - uses: julia-actions/setup-julia@v3
         with:
           version: ${{ matrix.version }}
           arch: ${{ matrix.arch }}
           show-versioninfo: true
-      - uses: julia-actions/cache@v2
+      - uses: julia-actions/cache@v3
+        with:
+          delete-old-caches: false
       - name: Cache CondaPkg environment
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: .CondaPkg
           key: condapkg-${{ runner.os }}-${{ matrix.version }}-${{ hashFiles('CondaPkg.toml') }}
       - uses: julia-actions/julia-buildpkg@v1
       - uses: julia-actions/julia-runtest@v1
       - uses: julia-actions/julia-processcoverage@v1
-      - uses: codecov/codecov-action@v5
+      - uses: codecov/codecov-action@v7
         with:
           files: lcov.info
           use_oidc: true
