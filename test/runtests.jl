@@ -5,6 +5,16 @@ using Random
 using PythonCall
 
 @testset "PythonRNGs" begin
+    @testset "Display preserves generator state" begin
+        for R in (PythonRandom, NumPyRandomDefaultRNG, NumPyRandom)
+            rng = R(42)
+            @test repr(rng) == string(nameof(R))
+            @test rand(rng) == rand(R(42))
+        end
+        @test sprint(showerror, NotSupportedError("unsupported range")) ==
+              "Not supported: unsupported range"
+    end
+
     @testset "AbstractRNG subtype" begin
         @test PythonRandom <: AbstractPythonRNG
         @test NumPyRandomDefaultRNG <: AbstractPythonRNG
